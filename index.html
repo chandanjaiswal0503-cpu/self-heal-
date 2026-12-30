@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safe-to-Heal · Trust-Based Self-Healing Supply Chain</title>
+<link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header><div><h1>🛡️ Safe-to-Heal</h1><p>Trust-calibrated self-healing supply chain · SAP-style sample data</p></div><span class="pill" id="calib"></span></header>
+
+<section class="card">
+ <h2>1 · Disruption feed <small>pick a scenario or enter your own</small></h2>
+ <div class="chips" id="scen"></div>
+ <div class="row">
+  <label>Affected port / supplier <select id="tgt"></select></label>
+  <label>Expected delay: <b id="dv"></b> days <input type="range" id="dly" min="1" max="21"></label>
+  <label class="chk"><input type="checkbox" id="frc"> Stress test: inject failures</label>
+  <button class="btn pri" id="run">▶ Run self-healing</button>
+  <button class="btn" id="reset">Reset</button>
+ </div>
+ <div class="alert" id="alert" hidden></div>
+</section>
+
+<ol class="steps" id="steps"></ol>
+<section class="card"><h2>Autonomy controller <small>move the sliders: undecided actions are re-classified live</small></h2><div class="grid" id="cfg"></div></section>
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2>2 · Impact analysis <small>disruption → supplier → purchase order → material</small></h2><div class="scroll" id="impact"><p class="why">Run a scenario to see affected orders.</p></div></section>
+<h2 class="sec">3 · Recovery actions <small>click an option row to override the AI's pick</small></h2>
+<div class="items" id="items"></div>
+<section class="card"><h2>Audit log</h2><ul id="log"></ul></section>
+<p class="foot">Prototype: mock data runs in-browser. Scoring and rationale are rule-based stand-ins for the Python backend and SAP generative AI hub.</p>
+</div>
+<script src="script.js"></script></body></html>

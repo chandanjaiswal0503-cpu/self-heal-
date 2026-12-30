@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safe-to-Heal · shot</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body><div class="wrap">
+<header><div><h1>🛡️ Safe-to-Heal</h1><p>Trust-calibrated self-healing supply chain · SAP-style sample data</p></div><span class="pill" id="calib"></span></header>
+
+<section class="card">
+ <h2>1 · Disruption feed <small>pick a scenario or enter your own</small></h2>
+ <div class="chips" id="scen"></div>
+ <div class="row">
+  <label>Affected port / supplier <select id="tgt"></select></label>
+  <label class="dlybox" style="display:flex;align-items:center;gap:7px;white-space:nowrap">Expected delay: <b id="dv"></b> days <input type="range" id="dly" min="1" max="21" style="width:150px"></label>
+  <label class="chk"><input type="checkbox" id="frc"> Stress test: inject failures</label>
+  <button class="btn pri" id="run">▶ Run self-healing</button>
+  <button class="btn" id="reset">Reset</button>
+ </div>
+ <div class="alert" id="alert" hidden></div>
+</section>
+
+<ol class="steps" id="steps"></ol>
+<section class="card"><h2>Autonomy controller <small>move the sliders: undecided actions are re-classified live</small></h2><div class="grid" id="cfg"></div></section>
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2>2 · Impact analysis <small>disruption → supplier → purchase order → material</small></h2><div class="scroll" id="impact"><p class="why">Run a scenario to see affected orders.</p></div></section>
+<h2 class="sec">3 · Recovery actions <small>click an option row to override the AI's pick</small></h2>
+<div class="items" id="items"></div>
+<section class="card"><h2>Audit log</h2><ul id="log"></ul></section>
+<p class="foot">Prototype: mock data runs in-browser. Scoring and rationale are rule-based stand-ins for the Python backend and SAP generative AI hub.</p>
+</div>
+<script src="../script.js"></script>
+<script>
+(function () {
+  const p = new URLSearchParams(location.search);
+  const sc = +(p.get('scene') || 1);
+  const seq = [0.13, 0.86, 0.42, 0.61, 0.05, 0.5];
+  let si = 0;
+  Math.random = () => seq[si++ % seq.length];
+
+  function apply(pre, d) {
+    const [k, v] = pre.tgt.split(':');
+    S.pre = pre;
+    S.dis = { port: k === 'p' ? v : null, sup: k === 's' ? v : null, d: d, t: pre.n, src: pre.src };
+    S.items = PO.filter(po => hit(po.s)).map(po => ({ po: po, opts: options(po), sel: 0, status: 'pending' }));
+    log('⚠ Disruption detected — ' + pre.n);
+  }
+  function runAll(actor) { S.items.forEach(it => { if (it.status === 'pending') execute(it, actor); }); }
+
+  Object.assign(S, { items: [], hist: [], log: [], calib: 0, step: -1, dis: null, pre: null });
+
+  if (sc === 1) { /* untouched landing state */ }
+  if (sc === 2) { apply(PRESETS[0], 7); S.step = 1; }
+  if (sc === 3) { apply(PRESETS[0], 7); S.step = 4; }
+  if (sc === 4) { apply(PRESETS[0], 7); S.step = 5; }
+  if (sc === 5) { apply(PRESETS[0], 7); S.cfg = { ar: 55, cf: 72, hr: 82, cap: 900000 }; S.step = 5; }
+  if (sc === 6) { apply(PRESETS[1], 14); S.calib = 3; S.step = 5; }
+  if (sc === 7) {
+    apply(PRESETS[0], 7); S.cfg = { ar: 55, cf: 72, hr: 82, cap: 900000 }; S.step = 5; runAll('AI (auto)');
+    apply(PRESETS[1], 14); S.step = 5; runAll('Manager');
+  }
+  if (sc === 8) {
+    apply(PRESETS[0], 7); S.cfg = { ar: 55, cf: 72, hr: 82, cap: 900000 }; S.step = 5; runAll('AI (auto)');
+    apply(PRESETS[1], 14); S.step = 5; runAll('Manager');
+  }
+  if (sc === 9) { apply(PRESETS[0], 7); S.cfg = { ar: 25, cf: 80, hr: 60, cap: 500000 }; S.step = 5; }
+  render();
+
+  const t = p.get('target'), off = +(p.get('off') || 14);
+  const wrap = document.querySelector('.wrap');
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  if (t) {
+    const el = document.querySelector(t);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY;
+      wrap.style.transform = 'translateY(' + (-(y) + off) + 'px)';
+    }
+  }
+
+  const st = document.createElement('style');
+  st.textContent = '*{animation:none!important;transition:none!important}';
+  document.head.appendChild(st);
+})();
+</script>
+</body></html>
